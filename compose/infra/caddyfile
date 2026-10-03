@@ -1,47 +1,41 @@
+(private) {
+    @allowed remote_ip 127.0.0.1 ::1 192.168.1.0/24 100.64.0.0/10 fd7a:115c:a1e0::/48 10.0.1.9/32
+    handle @allowed {
+        reverse_proxy {args[0]}
+    }
+
+    respond 403
+
+    tls {
+        dns infomaniak {env.INFOMANIAK_API_TOKEN}
+		resolvers 1.1.1.1 8.8.8.8
+    }
+}
+
 photo.clsn.fr:8443 {
-	reverse_proxy immich-server:2283
-	tls {
-		dns infomaniak {env.INFOMANIAK_API_TOKEN}
-	}
-	# tls internal
+    import private 10.0.1.11:2283
 }
 
 note.clsn.fr {
-	reverse_proxy joplin:22300
-	tls {
-		dns infomaniak {env.INFOMANIAK_API_TOKEN}
-	}
-	# tls internal
+    import private 10.0.1.2:22300
 }
 
 monitor.clsn.fr {
-	reverse_proxy uptime-kuma:3001
-	tls {
-		dns infomaniak {env.INFOMANIAK_API_TOKEN}
-	}
-	# tls internal
+    import private 10.0.1.9:3001
 }
 
 perf.clsn.fr {
-	reverse_proxy glances:61208
-	tls {
-		dns infomaniak {env.INFOMANIAK_API_TOKEN}
-	}
-	# tls internal
+    import private 10.0.1.6:61208
 }
 
 flash.clsn.fr {
-	reverse_proxy flash-backend:3030
-	tls {
-		dns infomaniak {env.INFOMANIAK_API_TOKEN}
-	}
-	# tls internal
+    import private 10.0.1.4:3030
 }
 
 headscale.clsn.fr {
-	reverse_proxy headscale:8080
-	tls {
-		dns infomaniak {env.INFOMANIAK_API_TOKEN}
-	}
-	# tls internal
+    reverse_proxy 10.0.1.7:8080
+    tls {
+        dns infomaniak {env.INFOMANIAK_API_TOKEN}
+    }
+    # tls internal
 }

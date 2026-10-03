@@ -11,7 +11,8 @@ services:
       - ./acl.json:/etc/headscale/acl.json:ro
       - ./headscale-lib:/var/lib/headscale
     networks:
-      - proxy
+      proxy:
+        ipv4_address: 10.0.1.7
     command: serve
     healthcheck:
         test: ["CMD", "headscale", "health"]
@@ -22,19 +23,13 @@ services:
       dockerfile: caddy.dockerfile
     container_name: caddy
     restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-      - "8443:8443"
+    network_mode: host
     volumes:
       - ./caddyfile:/etc/caddy/Caddyfile
       - caddy_data:/data
       - caddy_config:/config
     env_file:
       - .env
-    networks:
-      proxy:
 
 
 volumes:
@@ -44,3 +39,8 @@ volumes:
 networks:
   proxy:
     name: proxy
+    ipam:
+      driver: default
+      config:
+        - subnet: 10.0.1.0/24
+          gateway: 10.0.1.1

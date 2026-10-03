@@ -3,6 +3,7 @@ include:
   - compose/immich/compose.yml
   - compose/apps/compose.yml
   - compose/samba/compose.yml
+  - compose/vpn/compose.yml
 
 networks:
   proxy:

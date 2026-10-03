@@ -13,6 +13,7 @@ services:
     restart: unless-stopped
     networks:
       proxy:
+        ipv4_address: 10.0.1.11
     healthcheck:
       disable: false
 
@@ -26,6 +27,7 @@ services:
     restart: unless-stopped
     networks:
       proxy:
+        ipv4_address: 10.0.1.110
     healthcheck:
       disable: false
 
@@ -36,6 +38,7 @@ services:
       test: redis-cli ping || exit 1
     networks:
       proxy:
+        ipv4_address: 10.0.1.112
     restart: unless-stopped
 
   immich-postgres:
@@ -51,6 +54,7 @@ services:
     shm_size: 128mb
     networks:
       proxy:
+        ipv4_address: 10.0.1.113
     restart: unless-stopped
 
 volumes:

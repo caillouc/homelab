@@ -1,0 +1,42 @@
+services:
+  proton-exit:
+    build:
+      context: .
+      dockerfile: proton-exit.dockerfile
+    container_name: proton-exit
+    hostname: magenta-proton
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv6.conf.all.forwarding=1
+      - net.ipv6.conf.all.disable_ipv6=0
+    environment:
+      - TS_HOSTNAME=magenta-proton
+      - TS_STATE_DIR=/var/lib/tailscale
+      # Kernel networking is required: in userspace mode exit traffic would leave through eth0
+      - TS_USERSPACE=false
+      - TS_AUTH_ONCE=true
+      - TS_EXTRA_ARGS=--login-server=https://headscale.clsn.fr --advertise-exit-node
+      # Avoid sharing the host tailscaled UDP port behind the same NAT
+      - TS_TAILSCALED_EXTRA_ARGS=--port=41642
+    env_file:
+      - .env
+    volumes:
+      - ./wireguard/proton.conf:/etc/wireguard/proton.conf:ro
+      - proton_exit_state:/var/lib/tailscale
+    networks:
+      - vpn
+    healthcheck:
+      test: ["CMD-SHELL", "[ $$(( $$(date +%s) - $$(wg show wg0 latest-handshakes | cut -f2) )) -lt 180 ]"]
+      interval: 1m
+
+volumes:
+  proton_exit_state:
+
+networks:
+  vpn:
+    name: vpn

@@ -4,6 +4,7 @@ services:
     container_name: joplin
     networks:
       proxy:
+        ipv4_address: 10.0.1.2
     restart: unless-stopped
     environment:
       - APP_PORT=22300
@@ -28,6 +29,7 @@ services:
     restart: unless-stopped
     networks:
       proxy:
+        ipv4_address: 10.0.1.9
 
   flash-backend:
     build: /home/pierre/rust-file-server/
@@ -38,6 +40,7 @@ services:
       - PORT=3030
     networks:
       proxy:
+        ipv4_address: 10.0.1.4
     restart: unless-stopped
 
   glances:
@@ -46,16 +49,19 @@ services:
     restart: unless-stopped
     networks:
       proxy:
+        ipv4_address: 10.0.1.6
     volumes:
       - /:/rootfs:ro
       - /sys:/sys:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - ./glances.conf:/glances/conf/glances.conf:ro
+      # Hashed web UI password (user: glances), see readme
+      - ./glances.pwd:/root/.config/glances/glances.pwd:ro
     read_only: true
     tmpfs:
       - /tmp
     environment:
-      - GLANCES_OPT=-C /glances/conf/glances.conf -w
+      - GLANCES_OPT=-C /glances/conf/glances.conf -w --password
       - TZ=Europe/Paris
 
 networks:

@@ -20,6 +20,14 @@
         ],
         "tag:backup": [
             "group:admin"
+        ],
+        "tag:proton": [
+            "group:admin"
+        ]
+    },
+    "autoApprovers": {
+        "exitNode": [
+            "tag:proton"
         ]
     },
     "acls": [
