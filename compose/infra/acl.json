@@ -55,16 +55,7 @@
                 "tag:magenta"
             ],
             "dst": [
-                "tag:backup:*"
-            ]
-        },
-        {
-            "action": "accept",
-            "src": [
-                "tag:backup"
-            ],
-            "dst": [
-                "tag:magenta:*"
+                "tag:backup:22,9090"
             ]
         },
         {

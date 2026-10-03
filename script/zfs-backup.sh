@@ -15,7 +15,13 @@ MBUFFER_PORT=9090                   # TCP port for mbuffer over VPN
 MBUFFER_MEM="1G"
 MBUFFER_BLOCK="128k"
 SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$KNOWN_HOSTS")
-UPTIME_KUMA_PUSH_URL="https://monitor.clsn.fr/api/push/TU1VvNIH14xOdHMIEEp53oEjCOsPPk8t"
+
+# UPTIME_KUMA_PUSH_URL is set in zfs-backup.env next to this script (gitignored)
+ENV_FILE="$(dirname "$(readlink -f "$0")")/zfs-backup.env"
+if [ -f "$ENV_FILE" ]; then
+    source "$ENV_FILE"
+fi
+UPTIME_KUMA_PUSH_URL="${UPTIME_KUMA_PUSH_URL:-}"
 
 DATE="$(date +%F)"
 SNAPSHOT="${SOURCE_POOL}@${SNAP_PREFIX}-${DATE}"
@@ -97,41 +103,35 @@ PREV_SNAPSHOT=$(zfs list -t snapshot -o name -s creation | \
 # ==========================
 echo "Sending snapshot..."
 
-cleanup_remote_snapshot() {
+# The Pi holds every snapshot it receives (zfs-receive-mbuffer.sh), they are never destroyed from here
+remote_has_snapshot() {
     local remote_snapshot="${TARGET_DATASET}@${SNAP_PREFIX}-${DATE}"
 
-    echo "Attempting remote cleanup of $remote_snapshot"
-
-    if ssh "${SSH_OPTS[@]}" "$TARGET_IP" "sudo zfs list -t snapshot '$remote_snapshot' >/dev/null 2>&1"; then
-        if ssh "${SSH_OPTS[@]}" "$TARGET_IP" "sudo zfs destroy -r '$remote_snapshot'"; then
-            echo "Remote snapshot cleanup successful: $remote_snapshot"
-        else
-            echo "WARNING: Failed to destroy remote snapshot: $remote_snapshot"
-        fi
-    else
-        echo "No remote snapshot to clean up: $remote_snapshot"
-    fi
+    ssh "${SSH_OPTS[@]}" "$TARGET_IP" "zfs list -t snapshot '$remote_snapshot'" >/dev/null 2>&1
 }
 
 send_snapshot() {
+    # -4: the Pi only accepts the stream from magenta's tailnet IPv4
     if [ -n "$PREV_SNAPSHOT" ]; then
         echo "Incremental from $PREV_SNAPSHOT to $SNAPSHOT"
 
         # Safe since connection done thanks to the vpn
         sudo zfs send -R -v -i "$PREV_SNAPSHOT" "$SNAPSHOT" | \
-        mbuffer -q -Q -m "$MBUFFER_MEM" -s "$MBUFFER_BLOCK" -O "$TARGET_IP:$MBUFFER_PORT"
+        mbuffer -q -Q -m "$MBUFFER_MEM" -s "$MBUFFER_BLOCK" -4 -O "$TARGET_IP:$MBUFFER_PORT"
     else
         echo "No previous snapshot, doing full send"
         sudo zfs send -R -v "$SNAPSHOT" | \
-        mbuffer -q -Q -m "$MBUFFER_MEM" -s "$MBUFFER_BLOCK" -O "$TARGET_IP:$MBUFFER_PORT"
+        mbuffer -q -Q -m "$MBUFFER_MEM" -s "$MBUFFER_BLOCK" -4 -O "$TARGET_IP:$MBUFFER_PORT"
     fi
 }
 
 if send_snapshot; then
     echo "Snapshot $SNAPSHOT successfully sent."
+elif remote_has_snapshot; then
+    # Keep it: it is the base the next incremental needs
+    echo "WARNING: Send reported an error but the Pi has $SNAPSHOT, keeping it."
 else
-    echo "ERROR: Snapshot send failed. Cleaning up local and remote snapshots."
-    cleanup_remote_snapshot
+    echo "ERROR: Snapshot send failed. Destroying local snapshot so the next incremental starts from the Pi's latest."
     sudo zfs destroy -r "$SNAPSHOT"
     exit 1
 fi

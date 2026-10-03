@@ -5,3 +5,4 @@ immich-postgres
 uptime-kuma-data
 compose/vpn/wireguard/
 compose/apps/glances.pwd
+script/zfs-backup.env
