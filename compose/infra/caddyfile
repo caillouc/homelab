@@ -1,5 +1,6 @@
+# import private <upstream> [extra allowed ranges]: tailnet only, plus the ranges given
 (private) {
-    @allowed remote_ip 127.0.0.1 ::1 192.168.1.0/24 100.64.0.0/10 fd7a:115c:a1e0::/48 10.0.1.9/32
+    @allowed remote_ip 127.0.0.1 ::1 100.64.0.0/10 fd7a:115c:a1e0::/48 10.0.1.9/32 {args[1:]}
     handle @allowed {
         reverse_proxy {args[0]}
     }

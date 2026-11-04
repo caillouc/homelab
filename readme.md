@@ -16,7 +16,7 @@ Main compose file includes domain-specific stacks:
 
 * `compose/infra/compose.yml` : headscale + caddy
 * `compose/immich/compose.yml` : immich services
-* `compose/apps/compose.yml` : joplin + uptime-kuma + flash-backend
+* `compose/apps/compose.yml` : joplin + uptime-kuma + flash-backend + glances
 * `compose/samba/compose.yml` : samba
 * `compose/vpn/compose.yml` : tailscale exit node through Proton VPN
 
