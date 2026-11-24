@@ -8,6 +8,8 @@
 * [Immich](https://github.com/immich-app/immich) : photo management
 * [Joplin](https://github.com/laurent22/joplin/) : Markdown note app
 * [Uptime Kuma](https://github.com/louislam/uptime-kuma) : monitoring
+* [Glances](https://github.com/nicolargo/glances) : system and container performance dashboard
+* [flash-backend](https://github.com/caillouc/rust-file-server) : simple HTTP file server for `/data/shared/flash`
 * [Proton VPN](https://protonvpn.com/) : tailscale exit node `magenta-proton` going out through Proton (WireGuard)
 
 ## Structure
