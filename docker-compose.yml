@@ -8,3 +8,8 @@ include:
 networks:
   proxy:
     name: proxy
+  # Pinned so it can never be auto-allocated proxy's 10.0.1.0/24
+  default:
+    ipam:
+      config:
+        - subnet: 10.0.2.0/24
