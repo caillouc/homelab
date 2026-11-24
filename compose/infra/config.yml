@@ -85,10 +85,17 @@ dns:
   override_local_dns: true
   nameservers:
     global:
-      - 9.9.9.9
-      - 149.112.112.112
-      - 2620:fe::fe
-      - 2620:fe::9
+      # Quad9 refuses queries from France (legal constraints), do not use it
+      # Cloudflare
+      - 1.1.1.1
+      - 1.0.0.1
+      - 2606:4700:4700::1111
+      - 2606:4700:4700::1001
+      # Mullvad, as a second provider. Only answers over encrypted DNS, which
+      # Tailscale uses automatically for both providers listed here. Avoid
+      # resolvers Tailscale does not know: they get every query in cleartext
+      - 194.242.2.2
+      - 2a07:e340::2
     split: {}
   search_domains: []
   extra_records:

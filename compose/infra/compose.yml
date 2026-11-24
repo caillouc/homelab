@@ -13,6 +13,11 @@ services:
     networks:
       proxy:
         ipv4_address: 10.0.1.7
+    # Headscale needs DNS to start (DERP map) and must not depend on the
+    # tailnet DNS it serves itself, otherwise a bad resolver locks it out
+    dns:
+      - 1.1.1.1
+      - 1.0.0.1
     command: serve
     healthcheck:
         test: ["CMD", "headscale", "health"]
