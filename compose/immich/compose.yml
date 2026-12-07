@@ -24,6 +24,9 @@ services:
       - model-cache:/cache
     env_file:
       - .env
+    environment:
+      # Same models re-exported in a faster, lighter format (Immich v3.3+), no job re-run needed
+      MACHINE_LEARNING_MODEL_REVISION: v2
     restart: unless-stopped
     networks:
       proxy:
@@ -33,7 +36,7 @@ services:
 
   immich-redis:
     container_name: immich-redis
-    image: docker.io/valkey/valkey:9@sha256:546304417feac0874c3dd576e0952c6bb8f06bb4093ea0c9ca303c73cf458f63
+    image: docker.io/valkey/valkey:9@sha256:418652cfb58ef879d4978c33553735d7147016032d5aefaa14c828e611eb9dfd
     healthcheck:
       test: redis-cli ping || exit 1
     networks:

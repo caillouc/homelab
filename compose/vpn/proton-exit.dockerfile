@@ -1,4 +1,4 @@
-FROM tailscale/tailscale:latest
+FROM tailscale/tailscale:v1.106.4
 
 RUN apk add --no-cache wireguard-tools-wg
 
